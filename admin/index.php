@@ -26,13 +26,37 @@ if (!isset($controllers[$page])) {
     $title = 'Không tìm thấy trang';
     $error = 'Trang không tồn tại.';
     ob_start();
-    ?>
+?>
     <div class="alert alert-danger mb-0">Trang không tồn tại.</div>
-    <?php
+<?php
+    $content = ob_get_clean();
+    require $rootDir . '/views/admin/layouts/main.php';
+    exit;
+}
+
+$action = $_GET['action'] ?? 'index';
+
+$allowedActions = [
+    'dashboard' => ['index'],
+    'category'  => ['index', 'create', 'store', 'edit', 'update', 'delete'],
+    'brand'     => ['index'],
+    'product'   => ['index'],
+    'user'      => ['index'],
+];
+
+if (!in_array($action, $allowedActions[$page] ?? [], true)) {
+    http_response_code(404);
+    $title = 'Không tìm thấy chức năng';
+    $error = 'Chức năng không tồn tại.';
+    ob_start();
+?>
+    <div class="alert alert-danger mb-0">Chức năng không tồn tại.</div>
+<?php
     $content = ob_get_clean();
     require $rootDir . '/views/admin/layouts/main.php';
     exit;
 }
 
 $controllerClass = $controllers[$page];
-(new $controllerClass())->index();
+$controller = new $controllerClass();
+$controller->{$action}();

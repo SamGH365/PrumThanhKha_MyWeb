@@ -18,7 +18,15 @@ class CategoryDAO
         $categories = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $categories[] = $this->mapRowToCategory($row);
+            $category = new Category($row["name"]);
+            $category->id = (int) $row["id"];
+            $category->slug = $row["slug"];
+            $category->description = $row["description"];
+            $category->image = $row["image"];
+            $category->status = (int) $row["status"];
+            $category->createdAt = $row["created_at"];
+            $category->updatedAt = $row["updated_at"];
+            $categories[] = $category;
         }
 
         return $categories;
@@ -26,56 +34,51 @@ class CategoryDAO
 
     public function getById(int $id): ?Category
     {
-        $sql = "SELECT * FROM categories WHERE id = :id LIMIT 1";
+        $sql = "SELECT * FROM categories WHERE id = :id";
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([
-            "id" => $id,
-        ]);
-
+        $stmt->execute(["id" => $id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
         if (!$row) {
             return null;
         }
 
-        return $this->mapRowToCategory($row);
+        $category = new Category($row["name"]);
+        $category->id = (int) $row["id"];
+        $category->slug = $row["slug"];
+        $category->description = $row["description"];
+        $category->image = $row["image"];
+        $category->status = (int) $row["status"];
+        $category->createdAt = $row["created_at"];
+        $category->updatedAt = $row["updated_at"];
+
+        return $category;
     }
 
     public function insert(Category $category): bool
     {
-        $sql = "INSERT INTO categories (name, slug, description, image, status)
-                VALUES (:name, :slug, :description, :image, :status)";
+        $sql = "INSERT INTO categories (name, slug, description, status)
+                VALUES (:name, :slug, :description, :status)";
         $stmt = $this->conn->prepare($sql);
-
         return $stmt->execute([
             "name" => $category->name,
             "slug" => $category->slug,
             "description" => $category->description,
-            "image" => $category->image,
             "status" => $category->status,
         ]);
     }
 
     public function update(Category $category): bool
     {
-        if ($category->id === null || $category->id <= 0) {
-            return false;
-        }
-
         $sql = "UPDATE categories
-                SET name = :name,
-                    slug = :slug,
-                    description = :description,
-                    image = :image,
-                    status = :status
+                SET name = :name, slug = :slug, description = :description, status = :status
                 WHERE id = :id";
         $stmt = $this->conn->prepare($sql);
-
         return $stmt->execute([
             "id" => $category->id,
             "name" => $category->name,
             "slug" => $category->slug,
             "description" => $category->description,
-            "image" => $category->image,
             "status" => $category->status,
         ]);
     }
@@ -84,24 +87,7 @@ class CategoryDAO
     {
         $sql = "DELETE FROM categories WHERE id = :id";
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([
-            "id" => $id,
-        ]);
-
+        $stmt->execute(["id" => $id]);
         return $stmt->rowCount() > 0;
-    }
-
-    private function mapRowToCategory(array $row): Category
-    {
-        $category = new Category($row["name"]);
-        $category->id = (int)$row["id"];
-        $category->slug = $row["slug"];
-        $category->description = $row["description"];
-        $category->image = $row["image"] ?? null;
-        $category->status = (int)$row["status"];
-        $category->createdAt = $row["created_at"] ?? null;
-        $category->updatedAt = $row["updated_at"] ?? null;
-
-        return $category;
     }
 }

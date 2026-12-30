@@ -16,7 +16,7 @@ class BrandDAO
 
     public function getAll(): array
     {
-        $sql = 'SELECT * FROM brands ORDER BY id DESC';
+        $sql = 'SELECT * FROM brands ORDER BY id ';
         $stmt = $this->conn->query($sql);
         $brands = [];
 
