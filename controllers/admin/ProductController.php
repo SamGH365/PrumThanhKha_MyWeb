@@ -1,28 +1,24 @@
 <?php
-
-declare(strict_types=1);
-
-require_once __DIR__ . '/../../dao/ProductDAO.php';
+require_once __DIR__ . "/../../dao/ProductDAO.php";
 
 class ProductController
 {
     public function index(): void
     {
-        $title = 'Quản lý sản phẩm';
+        $title = "Quản lý sản phẩm";
         $products = [];
-        $error = '';
+        $error = "";
 
         try {
             $productDAO = new ProductDAO();
             $products = $productDAO->getAll();
-        } catch (Throwable $e) {
-            $error = 'Không thể tải danh sách sản phẩm.';
+        } catch (PDOException $e) {
+            $error = "Không thể tải dữ liệu sản phẩm.";
         }
 
         ob_start();
-        require __DIR__ . '/../../views/admin/product/index.php';
+        require __DIR__ . "/../../views/admin/product/index.php";
         $content = ob_get_clean();
-
-        require __DIR__ . '/../../views/admin/layouts/main.php';
+        require __DIR__ . "/../../views/admin/layouts/main.php";
     }
 }

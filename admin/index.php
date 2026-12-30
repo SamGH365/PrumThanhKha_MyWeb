@@ -1,62 +1,72 @@
 <?php
+require_once __DIR__ . "/../controllers/admin/DashboardController.php";
+require_once __DIR__ . "/../controllers/admin/CategoryController.php";
+require_once __DIR__ . "/../controllers/admin/BrandController.php";
+require_once __DIR__ . "/../controllers/admin/ProductController.php";
+require_once __DIR__ . "/../controllers/admin/UserController.php";
 
-declare(strict_types=1);
+$page = $_GET["page"] ?? "dashboard";
+$action = $_GET["action"] ?? "index";
 
-$rootDir = dirname(__DIR__);
-$controllerDir = $rootDir . '/controllers/admin/';
+switch ($page) {
+    case "dashboard":
+        $controller = new DashboardController();
+        $controller->index();
+        break;
 
-require_once $controllerDir . 'DashboardController.php';
-require_once $controllerDir . 'CategoryController.php';
-require_once $controllerDir . 'BrandController.php';
-require_once $controllerDir . 'ProductController.php';
-require_once $controllerDir . 'UserController.php';
+    case "category":
+        $controller = new CategoryController();
+        switch ($action) {
+            case "index":
+                $controller->index();
+                break;
+            case "create":
+                $controller->create();
+                break;
+            case "store":
+                $controller->store();
+                break;
+            case "edit":
+                $controller->edit();
+                break;
+            case "update":
+                $controller->update();
+                break;
+            case "delete":
+                $controller->delete();
+                break;
+            default:
+                http_response_code(404);
+                echo "Chức năng không tồn tại.";
+                break;
+        }
+        break;
 
-$page = $_GET['page'] ?? 'dashboard';
+    case "brand":
+        $controller = new BrandController();
+        $controller->index();
+        break;
 
-$controllers = [
-    'dashboard' => DashboardController::class,
-    'category'  => CategoryController::class,
-    'brand'     => BrandController::class,
-    'product'   => ProductController::class,
-    'user'      => UserController::class,
-];
+    case "product":
+        $controller = new ProductController();
+        switch ($action) {
+            case "index":
+                $controller->index();
+                break;
+            default:
+                http_response_code(404);
+                echo "Chức năng không tồn tại.";
+                break;
+        }
+        break;
 
-if (!isset($controllers[$page])) {
-    http_response_code(404);
-    $title = 'Không tìm thấy trang';
-    $error = 'Trang không tồn tại.';
-    ob_start();
-?>
-    <div class="alert alert-danger mb-0">Trang không tồn tại.</div>
-<?php
-    $content = ob_get_clean();
-    require $rootDir . '/views/admin/layouts/main.php';
-    exit;
+    case "user":
+        $controller = new UserController();
+        $controller->index();
+        break;
+
+    default:
+        http_response_code(404);
+        echo "Trang không tồn tại.";
+        break;
 }
-
-$action = $_GET['action'] ?? 'index';
-
-$allowedActions = [
-    'dashboard' => ['index'],
-    'category'  => ['index', 'create', 'store', 'edit', 'update', 'delete'],
-    'brand'     => ['index'],
-    'product'   => ['index'],
-    'user'      => ['index'],
-];
-
-if (!in_array($action, $allowedActions[$page] ?? [], true)) {
-    http_response_code(404);
-    $title = 'Không tìm thấy chức năng';
-    $error = 'Chức năng không tồn tại.';
-    ob_start();
-?>
-    <div class="alert alert-danger mb-0">Chức năng không tồn tại.</div>
-<?php
-    $content = ob_get_clean();
-    require $rootDir . '/views/admin/layouts/main.php';
-    exit;
-}
-
-$controllerClass = $controllers[$page];
-$controller = new $controllerClass();
-$controller->{$action}();

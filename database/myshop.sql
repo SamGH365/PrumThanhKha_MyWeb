@@ -238,3 +238,44 @@ COMMIT;
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+INSERT INTO products (
+    sku, slug, name, category_id, brand_id,
+    price, sale_price, quantity, image,
+    description, is_featured, status
+) VALUES
+(
+    'GM021', 'man-hinh-dell-pro-p2726h', 'Màn hình Dell Pro P2726H',
+    1, 1, 4590000, 4190000, 15,
+    '55639_man_hinh_dell_pro_p_p2726h__3_.jpg',
+    'Màn hình văn phòng Dell Pro P2726H', 0, 1
+),
+(
+    'GM022', 'pc-gaming-asus-rog-agent', 'PC Gaming ASUS ROG Agent',
+    2, 2, 54990000, 51990000, 5,
+    '57137_agent_pc_55_0ce57e9fd7e249a0a07e94768d56ca40_master.jpg',
+    'PC Gaming cấu hình cao RTX', 1, 1
+),
+(
+    'GM023', 'lenovo-idea-tab-plus', 'Lenovo Idea Tab Plus',
+    3, 3, 7990000, 7290000, 20,
+    '63488_m__y_t__nh_b___ng_lenovo_idea_tab_plus_zag70979vn.jpg',
+    'Máy tính bảng Lenovo Idea Tab Plus', 0, 1
+),
+(
+    'GM024', 'acer-aspire-gaming-7', 'Acer Aspire Gaming 7',
+    4, 4, 21990000, 19990000, 12,
+    '65127_laptop_acer_aspire_gaming_7_a715_59g_59rd__3_.jpg',
+    'Laptop gaming Acer Aspire 7', 1, 1
+),
+(
+    'GM025', 'apple-watch-ultra-49mm', 'Apple Watch Ultra 49mm',
+    5, 5, 21990000, NULL, 10,
+    'apple-watch-ultra-4-gps-cellular-49mm-vien-titanium-day-milan-titan-tu-nhien-2-639248520137467716.webp',
+    'Đồng hồ thông minh viền titanium', 1, 1
+),
+(
+    'GM026', 'nubia-gaming-phone', 'Nubia Gaming Phone',
+    6, 6, 13990000, 12990000, 18,
+    'download.webp',
+    'Điện thoại gaming Nubia', 0, 1
+);

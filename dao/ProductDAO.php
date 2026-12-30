@@ -1,9 +1,6 @@
 <?php
-
-declare(strict_types=1);
-
-require_once __DIR__ . '/../config/DatabasePDO.php';
-require_once __DIR__ . '/../models/Product.php';
+require_once __DIR__ . "/../config/DatabasePDO.php";
+require_once __DIR__ . "/../models/Product.php";
 
 class ProductDAO
 {
@@ -16,30 +13,30 @@ class ProductDAO
 
     public function getAll(): array
     {
-        $sql = 'SELECT * FROM products ORDER BY id DESC';
+        $sql = "SELECT p.*, c.name AS category_name, b.name AS brand_name
+                FROM products p
+                LEFT JOIN categories c ON p.category_id = c.id
+                LEFT JOIN brands b ON p.brand_id = b.id
+                ORDER BY p.id DESC";
         $stmt = $this->conn->query($sql);
         $products = [];
 
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-            $name = (string) ($row['name'] ?? '');
-            $price = (float) ($row['price'] ?? 0);
-
-            $product = new Product($name, $price);
-            $product->id = (int) ($row['id'] ?? 0);
-            $product->categoryId = (int) ($row['category_id'] ?? 0);
-            $product->brandId = isset($row['brand_id']) ? (int) $row['brand_id'] : null;
-            $product->sku = $row['sku'] ?? null;
-            $product->slug = $row['slug'] ?? null;
-            $product->salePrice = isset($row['sale_price']) ? (float) $row['sale_price'] : null;
-            $product->quantity = (int) ($row['quantity'] ?? 0);
-            $product->image = $row['image'] ?? null;
-            $product->description = $row['description'] ?? null;
-            $product->isFeatured = (int) ($row['is_featured'] ?? 0);
-            $product->status = (int) ($row['status'] ?? 1);
-            $product->createdAt = $row['created_at'] ?? null;
-            $product->updatedAt = $row['updated_at'] ?? null;
-
-            $products[] = $product;
+            $p = new Product((string) ($row["name"] ?? ""), (float) ($row["price"] ?? 0));
+            $p->id = (int) ($row["id"] ?? 0);
+            $p->categoryId = (int) ($row["category_id"] ?? 0);
+            $p->brandId = isset($row["brand_id"]) ? (int) $row["brand_id"] : null;
+            $p->categoryName = $row["category_name"] ?? null;
+            $p->brandName = $row["brand_name"] ?? null;
+            $p->sku = $row["sku"] ?? null;
+            $p->slug = $row["slug"] ?? null;
+            $p->salePrice = isset($row["sale_price"]) && $row["sale_price"] !== null ? (float) $row["sale_price"] : null;
+            $p->quantity = (int) ($row["quantity"] ?? 0);
+            $p->image = $row["image"] ?? null;
+            $p->description = $row["description"] ?? null;
+            $p->isFeatured = (int) ($row["is_featured"] ?? 0);
+            $p->status = (int) ($row["status"] ?? 1);
+            $products[] = $p;
         }
 
         return $products;
